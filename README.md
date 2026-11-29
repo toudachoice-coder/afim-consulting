@@ -6,7 +6,29 @@ Site web statique **premium**, **professionnel** et **100% responsive** pour **A
 
 ---
 
-## 🎨 Thème « B3 Hybrid Premium » (refonte visuelle)
+## ✨ Thème « Routes d'or » — Forest Green & Gold (redesign premium)
+
+Direction artistique « luxury corporate » : vert forêt `#082C24`, émeraude `#185C45`, or `#C8A66A`, ivoire `#F6F3EA`, noir profond `#101815`.
+Typographies auto-hébergées : **Instrument Serif** (titres éditoriaux) + **Manrope** (texte et interface). Toujours sans framework ni étape de build côté site.
+
+| Fichier | Rôle |
+|---|---|
+| `assets/afim.css` | Design system (tokens, typographie, boutons, header capsule, menu mobile plein écran, footer) + page d'accueil |
+| `assets/afim-inner.css` | Habillage des pages internes (services, secteurs, blog, articles, 404, merci) — classes HTML existantes conservées |
+| `assets/afim.js` | Navigation, méga-menus, onglets, carte interactive des marchés, formulaire (webhook n8n inchangé) + couche animée GSAP/ScrollTrigger |
+| `assets/vendor/` | GSAP 3.13 + ScrollTrigger (auto-hébergés) |
+| `assets/js/globe.js` | Globe 3D Three.js **généré** depuis `src/globe.js` (`cd src && npm i && npm run build:globe`), chargé en différé |
+| `assets/js/land.js` | Masque des terres émergées (Natural Earth 1:50m, domaine public) pour le globe et la carte |
+| `netlify/edge-functions/noindex-preview.ts` | Ajoute `X-Robots-Tag: noindex` sur toutes les URL hors production (prévisualisations) |
+
+- Le globe WebGL n'est chargé que sur les appareils compatibles (GPU matériel, pas de `prefers-reduced-motion`, pas d'économie de données) ; sinon une version SVG légère est affichée.
+- `prefers-reduced-motion` désactive toutes les animations ; sans JavaScript, tout le contenu reste visible.
+- Les chiffres clés de l'accueil sont des décomptes du périmètre présenté sur le site (5 zones de marchés, 6 formalités, 10 secteurs, 4 étapes) — aucune statistique inventée.
+- Les fichiers du thème B3 (`assets/b3*.css`, `assets/b3.js`) ne sont plus chargés ; ils restent dans le dépôt pour un retour arrière.
+
+---
+
+## 🎨 Thème « B3 Hybrid Premium » (version précédente, conservée pour retour arrière)
 
 Le design du site est porté par trois fichiers, sans framework ni étape de build :
 
