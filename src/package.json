@@ -1,0 +1,12 @@
+{
+  "name": "afim-consulting-src",
+  "private": true,
+  "description": "Sources compilées du site (globe 3D). Le site lui-même n'a pas d'étape de build : les fichiers générés sont versionnés.",
+  "scripts": {
+    "build:globe": "esbuild globe-entry.js --bundle --minify --format=esm --target=es2019 --legal-comments=none --outfile=../assets/js/globe.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}
