@@ -1,0 +1,73 @@
+# ==========================================================================
+# AFIM Consulting — configuration serveur Hostinger (LiteSpeed / Apache)
+# Remplace netlify.toml et _redirects. Fichier généré par deploy/hostinger/build.py
+# Variante : {{VARIANT}}
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+# Page 404 personnalisée (équivalent du 404.html servi automatiquement par Netlify)
+ErrorDocument 404 /404.html
+
+# ---------- Types MIME ----------
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+  AddType image/svg+xml .svg
+  AddType text/javascript .js .mjs
+  AddType application/rss+xml .rss
+</IfModule>
+
+# ---------- Fichiers cachés (.htaccess, .git…) inaccessibles ----------
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# ---------- Réécritures ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS obligatoire (sauf en test local)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+{{WWW_RULE}}
+  # Compatibilité « Pretty URLs » de Netlify : /services/conseil-personnalise -> /services/conseil-personnalise.html
+  # (redirection 301 vers l'URL canonique en .html, identique au sitemap)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/?$ /$1.html [R=301,L]
+</IfModule>
+
+# ---------- En-têtes de sécurité (repris de netlify.toml) ----------
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+{{EXTRA_HEADERS}}
+  # Cache (équivalent des règles netlify.toml)
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|svg|webmanifest|xml)$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpe?g|png|gif|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# ---------- Compression (LiteSpeed compresse aussi automatiquement) ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json application/xml application/rss+xml image/svg+xml text/plain
+</IfModule>

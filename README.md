@@ -6,6 +6,12 @@ Site web statique **premium**, **professionnel** et **100% responsive** pour **A
 
 ---
 
+## 🚚 Migration vers Hostinger (en préparation)
+
+Voir [`deploy/hostinger/INSTALLATION-HOSTINGER.md`](deploy/hostinger/INSTALLATION-HOSTINGER.md) : paquets ZIP prêts à installer (prévisualisation protégée contre l'indexation, puis production après validation), `.htaccess` remplaçant `netlify.toml`/`_redirects`, script `deploy/hostinger/build.py`.
+
+---
+
 ## ✨ Thème « Routes d'or » — Forest Green & Gold (redesign premium)
 
 Direction artistique « luxury corporate » : vert forêt `#082C24`, émeraude `#185C45`, or `#C8A66A`, ivoire `#F6F3EA`, noir profond `#101815`.

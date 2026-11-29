@@ -111,3 +111,12 @@
   for = "/assets/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+# ===== Migration vers Hostinger =====
+# Aucune nouvelle compilation Netlify pour les branches et prévisualisations :
+# la commande "ignore" qui renvoie 0 annule le build (le site Netlify en production n'est pas concerné).
+[context.branch-deploy]
+  ignore = "exit 0"
+
+[context.deploy-preview]
+  ignore = "exit 0"
