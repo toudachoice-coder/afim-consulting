@@ -31,7 +31,8 @@
     };
     w.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
-    hdr.addEventListener('focusin', function () { hdr.classList.remove('is-hidden'); });
+    // Navigation au clavier : le header masqué réapparaît avant le déplacement du focus
+    d.addEventListener('keydown', function (e) { if (e.key === 'Tab') hdr.classList.remove('is-hidden'); });
   }
   // Libellés « roulants » (bureau)
   if (fine && !reduce) $$('.nav>ul>li>a').forEach(function (a) {
@@ -248,7 +249,16 @@
     });
     var conn = navigator.connection || {};
     var weak = reduce || conn.saveData || (navigator.deviceMemory && navigator.deviceMemory < 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 3) || /2g/.test(conn.effectiveType || '');
-    var gl = (function () { try { var c = d.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+    // WebGL matériel uniquement : un moteur logiciel (SwiftShader, llvmpipe…) signale un appareil sans GPU exploitable
+    var gl = (function () {
+      try {
+        var c = d.createElement('canvas'), ctx = c.getContext('webgl2') || c.getContext('webgl'); if (!ctx) return false;
+        var info = ctx.getExtension('WEBGL_debug_renderer_info');
+        var r = info ? String(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        var lose = ctx.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        return !/swiftshader|llvmpipe|software|basic render/i.test(r);
+      } catch (e) { return false; }
+    })();
     if (weak || !gl || !w.AFIM_LAND || !canvas) { wrap.classList.add('globe-lite'); return; }
     var go = function () {
       import(new URL(prefix + 'assets/js/globe.js', d.baseURI).href).then(function (m) {
@@ -377,21 +387,11 @@
   /* --- Hero --- */
   var hero = $('.hero');
   if (hero) {
-    var tl = G.timeline({ delay: .15 });
-    tl.from('.hero h1 .ln>span', { yPercent: 115, rotate: 2.5, duration: 1.3, stagger: .11, ease: 'expo.out' })
-      .from('[data-hero-item]', { y: 26, opacity: 0, duration: 1, stagger: .09 }, '-=.9')
-      .from('.globe-wrap', { scale: .82, opacity: 0, duration: 2.2, ease: 'expo.out' }, 0)
-      .from('.route-i', { y: 14, opacity: 0, duration: .7, stagger: .06 }, '-=.6');
-    // Scroll : la copie s'éloigne, le globe avance et tourne
+    // L'intro est jouée en CSS ; ici seulement le défilement : la copie s'éloigne, le globe avance
     G.to('.hero-copy', { yPercent: -18, opacity: .1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     G.to('.hero-stage', { scale: 1.3, yPercent: 12, opacity: .35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 } });
-  } else {
-    // Pages internes : entrée du hero
-    var ih = $('.sector-hero-inner');
-    if (ih) G.from(ih.children, { y: 28, opacity: 0, duration: 1, stagger: .08, delay: .1 });
   }
 
-  root.classList.remove('mp');
 
   whenFonts(function () {
     /* --- Titres en lignes --- */
