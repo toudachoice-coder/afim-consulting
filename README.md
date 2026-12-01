@@ -10,10 +10,10 @@ Site web statique **premium**, **professionnel** et **100% responsive** pour **A
 
 | Élément | Où / comment |
 |---|---|
-| **Numéro WhatsApp** | Centralisé dans `site.config.json` → `python3 tools/sync_contact.py` met à jour toutes les pages (liens `wa.me`, numéros affichés `<span data-wa="display">`, JSON-LD). `--check` vérifie sans modifier. |
-| Téléphone | `+212 763 738 280` (`tel:+212763738280`), inchangé |
+| **Coordonnées** | Centralisées dans `site.config.json` → `python3 tools/sync_contact.py` met à jour toutes les pages (liens `tel:`, `wa.me`, `mailto:`, valeurs affichées `<span data-tel|data-wa|data-email="display">`, libellés d'accessibilité, JSON-LD). `--check` vérifie sans modifier. |
+| Téléphone | `+212 610 19 97 95` (`tel:+212610199795`) |
 | WhatsApp | `+212 610 19 97 95` (`https://wa.me/212610199795`) |
-| E-mail | `afim.consulting.contact@gmail.com` |
+| E-mail | `contact@afimconsulting.com` (`mailto:contact@afimconsulting.com`) |
 | Adresse | Quartier Bourgogne, Casablanca, Maroc — carte Google Maps (intégration « Partager › Intégrer une carte ») |
 | Icônes des pages internes | Sous-ensemble Font Awesome 6.4.0 auto-hébergé (`assets/vendor/fontawesome/`, ~9 Ko), régénérable avec `tools/fa_subset.py` |
 | Paquets Hostinger | `python3 deploy/hostinger/build.py` → `dist/afim-consulting-hostinger-PRODUCTION-V2.zip` (et `PREVIEW-V2`). La construction échoue si une page n'est pas synchronisée avec `site.config.json`. |
@@ -246,9 +246,9 @@ Le formulaire de contact n'utilise plus Netlify Forms : les soumissions sont env
 ### Liens d'action
 | Action | URI |
 |---|---|
-| Appel principal | `tel:+212666038036` |
-| Appel secondaire | `tel:+212520237817` |
-| WhatsApp | `https://wa.me/212666038036?text=...` |
+| Appel | `tel:+212610199795` |
+| WhatsApp | `https://wa.me/212610199795?text=...` |
+| E-mail | `mailto:contact@afimconsulting.com` |
 | Itinéraire Maps | `https://www.google.com/maps/dir/?api=1&destination=Bourgogne,+Casablanca,+Maroc` |
 | Voir sur Maps | `https://www.google.com/maps/search/?api=1&query=Bourgogne,+Casablanca,+Maroc` |
 | Soumission formulaire | `POST https://n8n.srv1431621.hstgr.cloud/webhook/afim-contact` (JSON) |
@@ -302,8 +302,9 @@ Le formulaire de contact n'utilise plus Netlify Forms : les soumissions sont env
 
 | Information | Valeur |
 |---|---|
-| Téléphone / WhatsApp principal | **+212 666 038 036** |
-| Téléphone secondaire | **+212 520 237 817** |
+| Téléphone | **+212 610 19 97 95** |
+| WhatsApp | **+212 610 19 97 95** |
+| E-mail | **contact@afimconsulting.com** |
 | Adresse | Quartier Bourgogne, Casablanca, Maroc |
 
 ---

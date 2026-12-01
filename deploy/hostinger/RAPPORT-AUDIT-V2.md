@@ -44,7 +44,7 @@ Date : 1er décembre 2026 · Branche : `audit-corrections-v2` · Livrable : `pac
   - bouton du hero, menu mobile et barre d'actions mobile ;
   - appels à l'action, pied de page et page Contact ;
   - articles du blog, page Merci et JSON-LD (`contactPoint`).
-- Le libellé « Téléphone / WhatsApp » a été scindé en deux entrées distinctes : Téléphone **+212 763 738 280** (inchangé) et WhatsApp **+212 610 19 97 95**. Le numéro WhatsApp est aussi affiché dans le pied de page.
+- *(Mise à jour du 1er décembre 2026 : coordonnées définitives — voir « Coordonnées définitives » ci-dessous.)* Le libellé « Téléphone / WhatsApp » a été scindé en deux entrées distinctes : Téléphone et WhatsApp **+212 610 19 97 95**. Le numéro WhatsApp est aussi affiché dans le pied de page.
 - **Fichier unique** : `site.config.json`.
   - `python3 tools/sync_contact.py` met à jour toutes les pages ; `--check` vérifie sans modifier.
   - La construction des paquets Hostinger s'arrête si une page n'est pas synchronisée.
@@ -93,6 +93,15 @@ Date : 1er décembre 2026 · Branche : `audit-corrections-v2` · Livrable : `pac
   - aucun `X-Robots-Tag` en production ;
   - jeton Google Search Console conservé.
 
+### Coordonnées définitives (1er décembre 2026)
+- Téléphone : **+212 610 19 97 95** (`tel:+212610199795`)
+- WhatsApp : **+212 610 19 97 95** (`https://wa.me/212610199795`)
+- E-mail : **contact@afimconsulting.com** (`mailto:contact@afimconsulting.com`)
+- Appliquées sur les 28 pages et le gabarit d'article : header, menu mobile, barre mobile, boutons, page Contact, pied de page, barres latérales des articles, page Merci, libellés d'accessibilité et JSON-LD (`telephone`, `email`, `contactPoint`).
+- Les anciennes coordonnées (ancien numéro de téléphone et ancienne adresse Gmail) n’apparaissent plus dans aucune page ni dans les archives.
+- Source unique : `site.config.json` (téléphone, WhatsApp, e-mail) ; `tools/sync_contact.py --check` bloque la construction en cas d'écart.
+- Workflow n8n non modifié : le formulaire envoie toujours au même webhook.
+
 ## 2. Résultats des tests
 
 | Test | Résultat |
@@ -123,11 +132,9 @@ Remarque Lighthouse : en V1, le CDN Font Awesome était bloqué pendant la mesur
    - L'adresse officielle disponible se limite à « Quartier Bourgogne, Casablanca ». Une adresse complète (rue, numéro, code postal) améliorerait le JSON-LD et la fiche Google Business.
 
    L'intégration fournie s'affiche en vue satellite (paramètre `!5e1`).
-3. **Adresse e-mail professionnelle** : le site utilise une adresse Gmail. Adaptations nécessaires, non appliquées sans votre validation :
-   - créer une boîte `contact@afimconsulting.com` (Hostinger Email) ;
-   - configurer SPF, DKIM et DMARC ;
-   - dans n8n, remplacer l'identifiant SMTP d'envoi et le destinataire du nœud d'envoi d'e-mail ;
-   - remplacer l'adresse dans les pages (mailto et JSON-LD).
+3. **Adresse e-mail professionnelle** : `contact@afimconsulting.com` est désormais l'adresse publique du site (pages, mailto, JSON-LD). Restent à faire hors site, sans modification de ma part :
+   - vérifier que la boîte `contact@afimconsulting.com` existe et reçoit bien les messages (Hostinger Email ou autre), avec SPF, DKIM et DMARC ;
+   - dans n8n (non modifié, comme demandé), remplacer si souhaité l'identifiant SMTP d'envoi et le destinataire du nœud d'envoi d'e-mail, qui utilisent peut-être encore l'ancienne adresse Gmail.
 4. **n8n** :
    - Le workflow « AFIM - Formulaire Contact Email » est actif, mais son contenu n'est pas exposé au connecteur. Pour que je puisse le relire, activez « Disponible dans MCP » dans ses réglages.
    - Le webhook n'est pas joignable depuis mon environnement. L'en-tête CORS n'a donc pas pu être contrôlé. Le domaine ne change pas par rapport à la V1 en ligne.

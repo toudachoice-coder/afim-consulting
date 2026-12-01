@@ -1,5 +1,11 @@
 {
-  "_comment": "Coordonnées centralisées d'AFIM Consulting. Après toute modification : python3 tools/sync_contact.py (met à jour toutes les pages). La construction des paquets Hostinger (deploy/hostinger/build.py) refuse de s'exécuter si une page n'est pas synchronisée.",
+  "_comment": "Coordonnées publiques centralisées d'AFIM Consulting. Après toute modification : python3 tools/sync_contact.py (met à jour toutes les pages : liens tel:, wa.me, mailto:, numéros et e-mail affichés, libellés d'accessibilité, JSON-LD). La construction des paquets Hostinger (deploy/hostinger/build.py) refuse de s'exécuter si une page n'est pas synchronisée.",
+  "phone": {
+    "_source": "Coordonnées définitives confirmées par le client le 2026-12-01.",
+    "e164": "+212610199795",
+    "display_international": "+212 610 19 97 95",
+    "display_national": "06 10 19 97 95"
+  },
   "whatsapp": {
     "_source": "Numéro WhatsApp aligné sur CELIA AGENCY DIGITAL, confirmé par le client le 2026-12-01.",
     "wa_digits": "212610199795",
@@ -7,9 +13,8 @@
     "display_international": "+212 610 19 97 95",
     "display_national": "06 10 19 97 95"
   },
-  "phone": {
-    "_source": "Ligne téléphonique historique du site, inchangée.",
-    "e164": "+212763738280",
-    "display_international": "+212 763 738 280"
+  "email": {
+    "_source": "Adresse professionnelle confirmée par le client le 2026-12-01.",
+    "address": "contact@afimconsulting.com"
   }
 }

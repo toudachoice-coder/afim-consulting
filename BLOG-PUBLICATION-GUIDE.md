@@ -272,9 +272,10 @@ Après mise en ligne, soumettre l'URL dans la Google Search Console pour accél�
 Ces informations sont les seules à réutiliser dans les CTA. Elles ne doivent jamais être modifiées
 sans confirmation d'AFIM Consulting.
 
-- Téléphone : `+212 763 738 280` — lien `tel:+212763738280`
-- E-mail : `afim.consulting.contact@gmail.com`
-- WhatsApp : lien `wa.me/212763738280` avec le message pré-rempli déjà utilisé sur le site
+- Téléphone : `+212 610 19 97 95` — lien `tel:+212610199795`
+- E-mail : `contact@afimconsulting.com` — lien `mailto:contact@afimconsulting.com`
+- WhatsApp : lien `wa.me/212610199795` avec le message pré-rempli déjà utilisé sur le site
+- Ces valeurs sont centralisées dans `site.config.json` : après avoir créé un article, exécutez `python3 tools/sync_contact.py`.
 - Adresse : Quartier Bourgogne, Casablanca, Maroc
 - Formulaire : section contact de la page d'accueil (`https://afimconsulting.com/#contact-section`)
 

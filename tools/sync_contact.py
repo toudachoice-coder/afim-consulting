@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Synchronise le numéro WhatsApp de toutes les pages avec site.config.json.
+"""Synchronise les coordonnées publiques de toutes les pages avec site.config.json.
 
     python3 tools/sync_contact.py          # met à jour les fichiers
     python3 tools/sync_contact.py --check  # vérifie seulement (code de sortie 1 si une page diffère)
 
-Éléments mis à jour (toutes les pages HTML, gabarit blog/_templates/ compris ; deploy/, src/ et dist/ exclus) :
-  - liens https://wa.me/<numéro>                      (boutons, header, footer, barre mobile, contact…)
-  - textes affichés <span data-wa="display">…</span>  (numéro WhatsApp visible)
-  - JSON-LD : ContactPoint "name": "WhatsApp"         (téléphone du point de contact WhatsApp)
-Le numéro de téléphone (tel:) n'est jamais modifié par ce script.
+Éléments synchronisés (toutes les pages HTML, gabarit blog/_templates/ compris ; deploy/, src/ et dist/ exclus) :
+  Téléphone : liens tel:, numéros affichés <span data-tel="display">, libellés « Appeler le … »,
+              JSON-LD "telephone" (organisation et point de contact « Téléphone »)
+  WhatsApp  : liens https://wa.me/<numéro>, numéros affichés <span data-wa="display">,
+              JSON-LD point de contact « WhatsApp »
+  E-mail    : liens mailto:, adresses affichées <span data-email="display">, libellés « Envoyer un e-mail à … »,
+              JSON-LD "email"
 """
 import json, os, re, sys
 
@@ -26,33 +28,53 @@ def html_files():
 
 def main():
     check = '--check' in sys.argv
-    cfg = json.load(open(os.path.join(ROOT, 'site.config.json'), encoding='utf-8'))['whatsapp']
-    digits, e164, display = cfg['wa_digits'], cfg['e164'], cfg['display_international']
-    assert re.fullmatch(r'\d{8,15}', digits) and e164 == '+' + digits, 'site.config.json : numéro WhatsApp incohérent'
+    cfg = json.load(open(os.path.join(ROOT, 'site.config.json'), encoding='utf-8'))
+    wa, ph, em = cfg['whatsapp'], cfg['phone'], cfg['email']['address']
+    assert re.fullmatch(r'\d{8,15}', wa['wa_digits']) and wa['e164'] == '+' + wa['wa_digits'], 'site.config.json : WhatsApp incohérent'
+    assert re.fullmatch(r'\+\d{8,15}', ph['e164']), 'site.config.json : téléphone incohérent'
+    assert re.fullmatch(r'[^@\s"<>]+@[^@\s"<>]+\.[a-z]{2,}', em), 'site.config.json : e-mail incohérent'
     rules = [
-        (re.compile(r'https://wa\.me/\d+'), 'https://wa.me/' + digits),
-        (re.compile(r'(<span data-wa="display">)[^<]*(</span>)'), r'\g<1>' + display + r'\g<2>'),
-        (re.compile(r'("name": "WhatsApp",\s*"telephone": ")[^"]*(")'), r'\g<1>' + e164 + r'\g<2>'),
+        # WhatsApp
+        (re.compile(r'https://wa\.me/\d+'), 'https://wa.me/' + wa['wa_digits']),
+        (re.compile(r'(<span data-wa="display">)[^<]*(</span>)'), r'\g<1>' + wa['display_international'] + r'\g<2>'),
+        (re.compile(r'("name": "WhatsApp",\s*"telephone": ")[^"]*(")'), r'\g<1>' + wa['e164'] + r'\g<2>'),
+        (re.compile(r'(aria-label="Écrire sur WhatsApp au )\+[\d ]+'), r'\g<1>' + wa['display_international']),
+        # Téléphone
+        (re.compile(r'href="tel:\+\d+"'), 'href="tel:' + ph['e164'] + '"'),
+        (re.compile(r'(<span data-tel="display">)[^<]*(</span>)'), r'\g<1>' + ph['display_international'] + r'\g<2>'),
+        (re.compile(r'(aria-label="Appeler le )\+[\d ]+'), r'\g<1>' + ph['display_international']),
+        (re.compile(r'("@type": "ProfessionalService",[\s\S]*?"telephone": ")[^"]*(")'), r'\g<1>' + ph['e164'] + r'\g<2>'),
+        (re.compile(r'("name": "Téléphone",\s*"telephone": ")[^"]*(")'), r'\g<1>' + ph['e164'] + r'\g<2>'),
+        # E-mail
+        (re.compile(r'href="mailto:[^"?]+'), 'href="mailto:' + em),
+        (re.compile(r'(<span data-email="display">)[^<]*(</span>)'), r'\g<1>' + em + r'\g<2>'),
+        (re.compile(r'(aria-label="Envoyer un e-mail à )[^"]+'), r'\g<1>' + em),
+        (re.compile(r'("email": ")[^"]*(")'), r'\g<1>' + em + r'\g<2>'),
     ]
-    changed, links = [], 0
+    changed, counts = [], {'wa.me': 0, 'tel:': 0, 'mailto:': 0}
     for path in sorted(html_files()):
         src = open(path, encoding='utf-8').read()
         out = src
         for rx, rep in rules:
             out = rx.sub(rep, out)
-        links += len(re.findall(r'https://wa\.me/', out))
+        counts['wa.me'] += len(re.findall(r'https://wa\.me/', out))
+        counts['tel:'] += len(re.findall(r'href="tel:', out))
+        counts['mailto:'] += len(re.findall(r'href="mailto:', out))
         if out != src:
             changed.append(os.path.relpath(path, ROOT))
             if not check:
                 open(path, 'w', encoding='utf-8').write(out)
+    summary = (f"téléphone {ph['display_international']} ({counts['tel:']} liens tel:) · "
+               f"WhatsApp {wa['display_international']} ({counts['wa.me']} liens wa.me) · "
+               f"e-mail {em} ({counts['mailto:']} liens mailto:)")
     if check:
         if changed:
             print('Pages non synchronisées avec site.config.json :\n  ' + '\n  '.join(changed))
             print('Exécutez : python3 tools/sync_contact.py')
             sys.exit(1)
-        print(f'OK : WhatsApp {display} synchronisé ({links} liens wa.me).')
+        print('OK : ' + summary)
     else:
-        print(f'{len(changed)} fichier(s) mis à jour · {links} liens wa.me · WhatsApp {display}')
+        print(f'{len(changed)} fichier(s) mis à jour · ' + summary)
 
 
 if __name__ == '__main__':
