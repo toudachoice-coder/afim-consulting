@@ -17,6 +17,7 @@ Site web statique **premium**, **professionnel** et **100% responsive** pour **A
 | Adresse | Quartier Bourgogne, Casablanca, Maroc — carte Google Maps (intégration « Partager › Intégrer une carte ») |
 | Icônes des pages internes | Sous-ensemble Font Awesome 6.4.0 auto-hébergé (`assets/vendor/fontawesome/`, ~9 Ko), régénérable avec `tools/fa_subset.py` |
 | Paquets Hostinger | `python3 deploy/hostinger/build.py` → `dist/afim-consulting-hostinger-PRODUCTION-V2.zip` (et `PREVIEW-V2`). La construction échoue si une page n'est pas synchronisée avec `site.config.json`. |
+| Aperçu local | `python3 tools/build_local_preview.py` → `dist/afim-consulting-APERCU-LOCAL-V2.zip` : à décompresser puis ouvrir `index.html` (formulaire simulé, ne jamais installer sur un hébergement) |
 | Installation | Voir [`deploy/hostinger/INSTALLATION-HOSTINGER.md`](deploy/hostinger/INSTALLATION-HOSTINGER.md) |
 | Rapport d'audit | [`deploy/hostinger/RAPPORT-AUDIT-V2.md`](deploy/hostinger/RAPPORT-AUDIT-V2.md) |
 

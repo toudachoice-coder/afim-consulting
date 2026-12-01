@@ -117,12 +117,7 @@ Remarque Lighthouse : en V1, le CDN Font Awesome était bloqué pendant la mesur
 
 ## 3. Points restant à valider ou à résoudre
 
-1. **Numéro WhatsApp CELIA non vérifié** : aucune source du projet CELIA AGENCY DIGITAL n'est accessible depuis cet environnement.
-   - Aucun dépôt CELIA n'est accessible sur GitHub.
-   - Le site de prévisualisation Netlify est bloqué par le réseau.
-   - Les fichiers Drive trouvés concernent « Celia Mode », une autre activité.
-
-   J'ai appliqué le numéro que vous avez fourni (+212 610 19 97 95). **Merci de confirmer qu'il est bien le dernier numéro validé.** Si ce n'est pas le cas, il suffit de modifier `site.config.json`.
+1. ~~Numéro WhatsApp CELIA~~ — **résolu** : +212 610 19 97 95 confirmé par le client le 1er décembre 2026. Contrôle exhaustif du build PRODUCTION : 133 liens WhatsApp sur 27 pages, tous vers `wa.me/212610199795` ; aucun libellé « WhatsApp » sur un lien `tel:` ; numéro affiché et JSON-LD conformes.
 2. **Carte Google Maps** : le rendu n'a pas pu être vérifié visuellement (google.com est bloqué ici). Deux points à confirmer :
    - Le repère de l'intégration fournie (33°35′51″ N, 7°38′15″ O) diffère d'environ 350 m du repère utilisé par la carte OpenStreetMap V1. Merci de confirmer l'emplacement exact du bureau.
    - L'adresse officielle disponible se limite à « Quartier Bourgogne, Casablanca ». Une adresse complète (rue, numéro, code postal) améliorerait le JSON-LD et la fiche Google Business.
@@ -157,4 +152,6 @@ Suivre la section 5 de `INSTALLATION-HOSTINGER.md` :
 2. extraire `afim-consulting-hostinger-PRODUCTION-V2.zip` à la racine ;
 3. vider le cache LiteSpeed.
 
-Pour un aperçu sans risque, installez d'abord `afim-consulting-hostinger-PREVIEW-V2.zip` sur un domaine temporaire Hostinger (`noindex` intégré).
+Pour un aperçu sans risque :
+- **aperçu local** : `afim-consulting-APERCU-LOCAL-V2.zip` (`python3 tools/build_local_preview.py`). Décompresser, puis double-cliquer sur `index.html` ; aucun serveur n'est nécessaire et le formulaire est simulé. Testé : 28 pages, 0 lien cassé, 0 requête vers n8n ;
+- ou installer `afim-consulting-hostinger-PREVIEW-V2.zip` sur un domaine temporaire Hostinger (`noindex` intégré).
