@@ -1,0 +1,80 @@
+/*! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com — sous-ensemble auto-hébergé (icônes utilisées par le site)
+ * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License). Copyright 2023 Fonticons, Inc.
+ * Généré par tools/fa_subset.py — ne pas modifier à la main. */
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url(fa-solid-900.subset.woff2) format("woff2")}
+@font-face{font-family:"Font Awesome 6 Brands";font-style:normal;font-weight:400;font-display:block;src:url(fa-brands-400.subset.woff2) format("woff2")}
+.fa,.fas,.fa-solid,.fab,.fa-brands{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
+.fa,.fas,.fa-solid{font-family:"Font Awesome 6 Free";font-weight:900}
+.fab,.fa-brands{font-family:"Font Awesome 6 Brands";font-weight:400}
+.fa-spin{animation:fa-spin 2s linear infinite}@keyframes fa-spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
+.fa-stethoscope:before{content:"\f0f1"}
+.fa-file-lines:before{content:"\f15c"}
+.fa-address-book:before{content:"\f2b9"}
+.fa-comments:before{content:"\f086"}
+.fa-clipboard-list:before{content:"\f46d"}
+.fa-earth-africa:before{content:"\f57c"}
+.fa-compass:before{content:"\f14e"}
+.fa-people-group:before{content:"\e533"}
+.fa-lightbulb:before{content:"\f0eb"}
+.fa-sitemap:before{content:"\f0e8"}
+.fa-bullseye:before{content:"\f140"}
+.fa-bullhorn:before{content:"\f0a1"}
+.fa-globe:before{content:"\f0ac"}
+.fa-box:before{content:"\f466"}
+.fa-folder-open:before{content:"\f07c"}
+.fa-headset:before{content:"\f590"}
+.fa-handshake:before{content:"\f2b5"}
+.fa-gem:before{content:"\f3a5"}
+.fa-circle-check:before{content:"\f058"}
+.fa-user-tie:before{content:"\f508"}
+.fa-box-open:before{content:"\f49e"}
+.fa-spa:before{content:"\f5bb"}
+.fa-palette:before{content:"\f53f"}
+.fa-seedling:before{content:"\f4d8"}
+.fa-arrows-rotate:before{content:"\f021"}
+.fa-newspaper:before{content:"\f1ea"}
+.fa-list-ol:before{content:"\f0cb"}
+.fa-file-signature:before{content:"\f573"}
+.fa-magnifying-glass-chart:before{content:"\e522"}
+.fa-chart-line:before{content:"\f201"}
+.fa-arrow-right:before{content:"\f061"}
+.fa-map-signs:before{content:"\f277"}
+.fa-screwdriver-wrench:before{content:"\f7d9"}
+.fa-clipboard-check:before{content:"\f46c"}
+.fa-circle-question:before{content:"\f059"}
+.fa-route:before{content:"\f4d7"}
+.fa-tags:before{content:"\f02c"}
+.fa-phone:before{content:"\f095"}
+.fa-arrow-left:before{content:"\f060"}
+.fa-envelope:before{content:"\f0e0"}
+.fa-circle-info:before{content:"\f05a"}
+.fa-chess:before{content:"\f439"}
+.fa-coins:before{content:"\f51e"}
+.fa-folder-tree:before{content:"\f802"}
+.fa-ship:before{content:"\f21a"}
+.fa-id-card:before{content:"\f2c2"}
+.fa-house:before{content:"\f015"}
+.fa-utensils:before{content:"\f2e7"}
+.fa-bolt:before{content:"\f0e7"}
+.fa-handshake-angle:before{content:"\f4c4"}
+.fa-location-dot:before{content:"\f3c5"}
+.fa-earth-americas:before{content:"\f57d"}
+.fa-magnifying-glass:before{content:"\f002"}
+.fa-chevron-down:before{content:"\f078"}
+.fa-list-check:before{content:"\f0ae"}
+.fa-truck-fast:before{content:"\f48b"}
+.fa-diagram-project:before{content:"\f542"}
+.fa-store:before{content:"\f54e"}
+.fa-spinner:before{content:"\f110"}
+.fa-building:before{content:"\f1ad"}
+.fa-anchor:before{content:"\f13d"}
+.fa-scale-balanced:before{content:"\f24e"}
+.fa-book:before{content:"\f02d"}
+.fa-check:before{content:"\f00c"}
+.fa-truck-arrow-right:before{content:"\e58b"}
+.fa-briefcase:before{content:"\f0b1"}
+.fa-book-open:before{content:"\f518"}
+.fa-file-invoice:before{content:"\f570"}
+.fa-building-columns:before{content:"\f19c"}
+.fa-whatsapp:before{content:"\f232"}

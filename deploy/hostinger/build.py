@@ -4,21 +4,26 @@
     python3 deploy/hostinger/build.py
 
 Produit dans dist/ :
-  - preview/    + afim-consulting-hostinger-PREVIEW.zip     (prévisualisation, protégée contre l'indexation)
-  - production/ + afim-consulting-hostinger-PRODUCTION.zip  (migration définitive, après validation uniquement)
+  - preview/    + afim-consulting-hostinger-PREVIEW-V2.zip     (prévisualisation, protégée contre l'indexation)
+  - production/ + afim-consulting-hostinger-PRODUCTION-V2.zip  (mise en ligne, après validation uniquement)
+
+Avant toute construction, le numéro WhatsApp de chaque page est vérifié contre site.config.json
+(tools/sync_contact.py --check) : la construction s'arrête si une page n'est pas synchronisée.
 
 Chaque archive contient directement les fichiers du site (à extraire à la racine de public_html).
 Les fichiers propres à Netlify, les sources et les anciens thèmes inutilisés ne sont pas copiés.
 """
-import os, re, shutil, zipfile, hashlib, json
+import os, re, shutil, subprocess, sys, zipfile, hashlib, json
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DIST = os.path.join(ROOT, 'dist')
 HERE = os.path.dirname(os.path.abspath(__file__))
+VERSION = 'V2'
 
 # Exclusions : configuration Netlify, sources, documentation interne, anciens thèmes non chargés
-EXCLUDE_DIRS = {'.git', 'dist', 'deploy', 'src', 'netlify', 'node_modules', os.path.join('blog', '_templates')}
-EXCLUDE_FILES = {'.gitignore', 'netlify.toml', '_redirects', 'README.md', 'BLOG-PUBLICATION-GUIDE.md',
+EXCLUDE_DIRS = {'.git', 'dist', 'deploy', 'src', 'netlify', 'node_modules', 'tools', os.path.join('blog', '_templates')}
+EXCLUDE_FILES = {'.gitignore', 'netlify.toml', '_redirects', 'README.md', 'BLOG-PUBLICATION-GUIDE.md', 'site.config.json',
+                 os.path.join('assets', 'photos', 'manifest.json'),
                  'style.css', 'script.js',
                  os.path.join('assets', 'b3.css'), os.path.join('assets', 'b3-inner.css'), os.path.join('assets', 'b3.js'),
                  os.path.join('blog', 'assets', 'blog.css'),
@@ -106,6 +111,7 @@ def zip_dir(src, out):
 
 
 def main():
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sync_contact.py'), '--check'], check=True)
     os.makedirs(DIST, exist_ok=True)
     report = {}
     for variant in ('preview', 'production'):
@@ -113,7 +119,7 @@ def main():
         files = copy_site(dest)
         open(os.path.join(dest, '.htaccess'), 'w', encoding='utf-8').write(htaccess(variant))
         extra = make_preview(dest, files) if variant == 'preview' else 0
-        name = f'afim-consulting-hostinger-{variant.upper()}.zip'
+        name = f'afim-consulting-hostinger-{variant.upper()}-{VERSION}.zip'
         digest = zip_dir(dest, os.path.join(DIST, name))
         size = os.path.getsize(os.path.join(DIST, name))
         report[variant] = {'zip': name, 'files': len(files) + 1, 'html_noindex': extra, 'bytes': size, 'sha256': digest}

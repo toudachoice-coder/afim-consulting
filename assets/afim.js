@@ -294,8 +294,12 @@
 
   /* ================= Formulaire de contact : envoi JSON vers le webhook n8n de production ================= */
   var CONTACT_WEBHOOK_URL = 'https://n8n.srv1431621.hstgr.cloud/webhook/afim-contact';
+  var FORM_TIMEOUT_MS = 15000;   // au-delà, la requête est abandonnée et un message d'erreur est affiché
+  var FORM_MIN_FILL_MS = 3000;   // anti-robot : un envoi moins de 3 s après l'affichage est ignoré
+  var FORM_COOLDOWN_MS = 60000;  // anti-abus : un seul envoi réussi par minute depuis la même page
   (function initContactForm() {
     var form = d.getElementById('contact-form'); if (!form) return;
+    var shownAt = Date.now(), lastSentAt = 0, sending = false;
     var feedback = d.getElementById('form-feedback');
     var submitBtn = $('.btn-submit', form);
     $$('input, select, textarea', form).forEach(function (field) {
@@ -308,6 +312,8 @@
       if (field.required && !val) valid = false;
       if (field.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) valid = false;
       if (field.minLength > 0 && val && val.length < field.minLength) valid = false;
+      if (field.maxLength > 0 && val.length > field.maxLength) valid = false;
+      if (field.type === 'tel' && val && (!/^[+\d\s().-]+$/.test(val) || val.replace(/\D/g, '').length < 8 || val.replace(/\D/g, '').length > 15)) valid = false;
       field.classList.toggle('invalid', !valid);
       field.setAttribute('aria-invalid', valid ? 'false' : 'true');
       return valid;
@@ -327,10 +333,13 @@
       e.preventDefault();
       var v = validateAll();
       if (!v.ok) { showFeedback('error', "Veuillez vérifier les champs en rouge avant d'envoyer votre demande."); if (v.first) v.first.focus(); return; }
+      if (sending) return; // double clic : un seul envoi
       var bot = $('[name="bot-field"]', form);
-      if (bot && bot.value) return; // anti-spam : on ignore silencieusement
+      if ((bot && bot.value) || Date.now() - shownAt < FORM_MIN_FILL_MS) { form.reset(); showFeedback('success', 'Merci ! Votre demande a bien été envoyée.'); return; } // anti-spam : ignoré sans envoi
+      if (lastSentAt && Date.now() - lastSentAt < FORM_COOLDOWN_MS) { showFeedback('error', 'Votre demande vient d’être envoyée. Merci de patienter une minute avant un nouvel envoi.'); return; }
       var originalHtml = submitBtn ? submitBtn.innerHTML : '';
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Envoi en cours...'; }
+      sending = true; form.setAttribute('aria-busy', 'true');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Envoi en cours…'; }
       var payload = {
         name: ($('[name="name"]', form).value || '').trim(),
         phone: ($('[name="phone"]', form).value || '').trim(),
@@ -338,15 +347,18 @@
         service: ($('[name="service"]', form).value || '').trim(),
         message: ($('[name="message"]', form).value || '').trim()
       };
-      fetch(CONTACT_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      var ctrl = 'AbortController' in w ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, FORM_TIMEOUT_MS);
+      fetch(CONTACT_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
         .then(function (response) {
-          if (!response.ok) throw new Error('Network response was not ok');
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          lastSentAt = Date.now();
           showFeedback('success', 'Merci ! Votre demande a bien été envoyée. Notre équipe AFIM Consulting vous contactera dans les plus brefs délais.');
           form.reset();
           $$('.invalid', form).forEach(function (el) { el.classList.remove('invalid'); el.setAttribute('aria-invalid', 'false'); });
         })
         .catch(function () { showFeedback('error', 'Une erreur est survenue. Veuillez réessayer ou nous contacter directement par téléphone ou WhatsApp.'); })
-        .finally(function () { if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalHtml; } });
+        .finally(function () { clearTimeout(timer); sending = false; form.removeAttribute('aria-busy'); if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalHtml; } });
     });
   })();
 
@@ -361,27 +373,37 @@
   G.defaults({ ease: 'power3.out' });
 
   /* --- Découpe de titres en lignes (révélation par masque), restaurée après l'animation --- */
-  function splitLines(el) {
-    var html = el.innerHTML;
-    var words = [];
-    var walk = function (node, wrapTag) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          n.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { words.push({ space: true }); return; }
-            words.push({ text: part, wrap: wrapTag });
-          });
-        } else if (n.nodeType === 1) walk(n, n.tagName.toLowerCase());
-      });
-    };
-    walk(el, null);
-    el.innerHTML = words.map(function (wd) { return wd.space ? ' ' : '<span class="sw" style="display:inline-block">' + (wd.wrap ? '<' + wd.wrap + '>' + wd.text + '</' + wd.wrap + '>' : wd.text) + '</span>'; }).join('');
-    var spans = $$('.sw', el), lines = [], top = null;
-    spans.forEach(function (s) { var t = s.offsetTop; if (top === null || Math.abs(t - top) > 4) { lines.push([]); top = t; } lines[lines.length - 1].push(s.outerHTML); });
-    el.innerHTML = lines.map(function (l) { return '<span class="split-line"><span>' + l.join(' ') + '</span></span>'; }).join('');
-    return { lines: $$('.split-line>span', el), revert: function () { el.innerHTML = html; } };
+  // Traitement groupé : toutes les écritures, puis toutes les lectures (une seule mise en page), puis les écritures finales.
+  // (Auparavant, chaque titre forçait sa propre mise en page : temps de blocage élevé sur mobile.)
+  function splitLinesAll(els) {
+    var jobs = els.map(function (el) {
+      var words = [];
+      var walk = function (node, wrapTag) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            n.textContent.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { words.push({ space: true }); return; }
+              words.push({ text: part, wrap: wrapTag });
+            });
+          } else if (n.nodeType === 1) walk(n, n.tagName.toLowerCase());
+        });
+      };
+      walk(el, null);
+      return { el: el, html: el.innerHTML, words: words };
+    });
+    jobs.forEach(function (j) { j.el.innerHTML = j.words.map(function (wd) { return wd.space ? ' ' : '<span class="sw" style="display:inline-block">' + (wd.wrap ? '<' + wd.wrap + '>' + wd.text + '</' + wd.wrap + '>' : wd.text) + '</span>'; }).join(''); });
+    jobs.forEach(function (j) { j.spans = $$('.sw', j.el).map(function (s) { return [s.offsetTop, s.outerHTML]; }); });
+    jobs.forEach(function (j) {
+      var lines = [], top = null;
+      j.spans.forEach(function (s) { if (top === null || Math.abs(s[0] - top) > 4) { lines.push([]); top = s[0]; } lines[lines.length - 1].push(s[1]); });
+      j.el.innerHTML = lines.map(function (l) { return '<span class="split-line"><span>' + l.join(' ') + '</span></span>'; }).join('');
+      j.lines = $$('.split-line>span', j.el);
+      j.revert = function () { j.el.innerHTML = j.html; };
+    });
+    return jobs;
   }
+  function splitLines(el) { return splitLinesAll([el])[0]; }
   function whenFonts(cb) { if (d.fonts && d.fonts.ready) d.fonts.ready.then(cb); else cb(); }
 
   /* --- Hero --- */
@@ -395,9 +417,8 @@
 
   whenFonts(function () {
     /* --- Titres en lignes --- */
-    $$('[data-split], .sector-detail-section .section-title, .sector-bottom-cta h2').forEach(function (el) {
-      var sp = splitLines(el);
-      G.from(sp.lines, { yPercent: 110, duration: 1.15, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true }, onComplete: sp.revert });
+    splitLinesAll($$('[data-split], .sector-detail-section .section-title, .sector-bottom-cta h2')).forEach(function (sp) {
+      G.from(sp.lines, { yPercent: 110, duration: 1.15, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: sp.el, start: 'top 85%', once: true }, onComplete: sp.revert });
     });
 
     /* --- Révélations génériques (par lots) --- */
@@ -412,7 +433,7 @@
     /* --- Bento : entrée en profondeur + inclinaison au survol --- */
     var cards = $$('.bc');
     if (cards.length) {
-      G.from(cards, { y: 80, rotateX: -8, opacity: 0, transformOrigin: '50% 100%', duration: 1.3, stagger: { each: .1, from: 'start' }, ease: 'expo.out', scrollTrigger: { trigger: '.bento', start: 'top 80%', once: true } });
+      G.from(cards, { y: 60, opacity: 0, duration: 1.1, stagger: { each: .08, from: 'start' }, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.bento', start: 'top 85%', once: true } }); // sans rotation 3D : évite un débordement horizontal transitoire sur tablette
       $$('.bc .ph img').forEach(function (img) { G.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: img, start: 'top 90%', once: true } }); });
     }
     if (fine) $$('[data-tilt]').forEach(function (c) {
@@ -476,7 +497,6 @@
     });
     var rose = $('.ab-rose'); if (rose) G.to(rose, { rotation: 90, svgOrigin: '200 210', ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: 1 } });
     $$('.sc-tile .ph img').forEach(function (img) { G.fromTo(img, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: img.closest('.sc-tile'), start: 'top bottom', end: 'bottom top', scrub: true } }); });
-    $$('.fm-stamp, .about-badge').forEach(function (el) { G.from(el, { scale: .6, opacity: 0, rotate: -12, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }); });
 
     /* --- Footer : appel à l'action et signature --- */
     var fcta = $('.foot-cta-h');
