@@ -152,6 +152,13 @@ Suivre la section 5 de `INSTALLATION-HOSTINGER.md` :
 2. extraire `afim-consulting-hostinger-PRODUCTION-V2.zip` à la racine ;
 3. vider le cache LiteSpeed.
 
+**Prévisualisation en ligne (1er décembre 2026)** : https://afim-consulting-preview-v2.netlify.app
+- Projet Netlify **indépendant** `afim-consulting-preview-v2` ; le projet `afim-consulting` (afimconsulting.com), Hostinger et les DNS n'ont pas été touchés.
+- Contenu : paquet PREVIEW V2 préparé par `python3 tools/build_netlify_preview.py` (dossier `dist/netlify-preview-v2/`).
+- Indexation désactivée sur trois niveaux : en-tête `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` sur toutes les réponses, balise meta `noindex` sur les 28 pages, `robots.txt` « Disallow: / ».
+- Envois vers n8n désactivés : l'URL du webhook est retirée du JavaScript ; le formulaire affiche une confirmation simulée.
+- Vérifié : 28 pages en 200, 404 personnalisée, 132 liens WhatsApp vers le numéro confirmé, aucune requête vers n8n.
+
 Pour un aperçu sans risque :
 - **aperçu local** : `afim-consulting-APERCU-LOCAL-V2.zip` (`python3 tools/build_local_preview.py`). Décompresser, puis double-cliquer sur `index.html` ; aucun serveur n'est nécessaire et le formulaire est simulé. Testé : 28 pages, 0 lien cassé, 0 requête vers n8n ;
 - ou installer `afim-consulting-hostinger-PREVIEW-V2.zip` sur un domaine temporaire Hostinger (`noindex` intégré).
