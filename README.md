@@ -2,13 +2,25 @@
 
 Site web statique **premium**, **professionnel** et **100% responsive** pour **AFIM Consulting**, cabinet de conseil et d'accompagnement en import/export, formalités administratives, commerce international et transport de marchandises, basé à Quartier Bourgogne, Casablanca, Maroc.
 
-> ✅ **Prêt à déployer directement sur Netlify** — HTML, CSS, JavaScript pur, aucun backend, aucune dépendance build.
+> Hébergé sur **Hostinger** (LiteSpeed/Apache). HTML, CSS et JavaScript sans framework ; une seule étape de construction pour produire les paquets d'installation.
 
 ---
 
-## 🚚 Migration vers Hostinger (en préparation)
+## 📌 Version V2 (audit du 1er décembre 2026) — état actuel
 
-Voir [`deploy/hostinger/INSTALLATION-HOSTINGER.md`](deploy/hostinger/INSTALLATION-HOSTINGER.md) : paquets ZIP prêts à installer (prévisualisation protégée contre l'indexation, puis production après validation), `.htaccess` remplaçant `netlify.toml`/`_redirects`, script `deploy/hostinger/build.py`.
+| Élément | Où / comment |
+|---|---|
+| **Numéro WhatsApp** | Centralisé dans `site.config.json` → `python3 tools/sync_contact.py` met à jour toutes les pages (liens `wa.me`, numéros affichés `<span data-wa="display">`, JSON-LD). `--check` vérifie sans modifier. |
+| Téléphone | `+212 763 738 280` (`tel:+212763738280`), inchangé |
+| WhatsApp | `+212 610 19 97 95` (`https://wa.me/212610199795`) |
+| E-mail | `afim.consulting.contact@gmail.com` |
+| Adresse | Quartier Bourgogne, Casablanca, Maroc — carte Google Maps (intégration « Partager › Intégrer une carte ») |
+| Icônes des pages internes | Sous-ensemble Font Awesome 6.4.0 auto-hébergé (`assets/vendor/fontawesome/`, ~9 Ko), régénérable avec `tools/fa_subset.py` |
+| Paquets Hostinger | `python3 deploy/hostinger/build.py` → `dist/afim-consulting-hostinger-PRODUCTION-V2.zip` (et `PREVIEW-V2`). La construction échoue si une page n'est pas synchronisée avec `site.config.json`. |
+| Installation | Voir [`deploy/hostinger/INSTALLATION-HOSTINGER.md`](deploy/hostinger/INSTALLATION-HOSTINGER.md) |
+| Rapport d'audit | [`deploy/hostinger/RAPPORT-AUDIT-V2.md`](deploy/hostinger/RAPPORT-AUDIT-V2.md) |
+
+Les sections ci-dessous retracent l'historique des versions précédentes ; les fichiers des anciens thèmes (B3, `style.css`, `script.js`…) ont été retirés du dépôt en V2 (ils restent disponibles dans l'historique Git et sur la branche `main`).
 
 ---
 
@@ -30,11 +42,11 @@ Typographies auto-hébergées : **Instrument Serif** (titres éditoriaux) + **Ma
 - Le globe WebGL n'est chargé que sur les appareils compatibles (GPU matériel, pas de `prefers-reduced-motion`, pas d'économie de données) ; sinon une version SVG légère est affichée.
 - `prefers-reduced-motion` désactive toutes les animations ; sans JavaScript, tout le contenu reste visible.
 - Les chiffres clés de l'accueil sont des décomptes du périmètre présenté sur le site (5 zones de marchés, 6 formalités, 10 secteurs, 4 étapes) — aucune statistique inventée.
-- Les fichiers du thème B3 (`assets/b3*.css`, `assets/b3.js`) ne sont plus chargés ; ils restent dans le dépôt pour un retour arrière.
+- Les fichiers du thème B3 (`assets/b3*.css`, `assets/b3.js`) ont été retirés en V2 (historique Git).
 
 ---
 
-## 🎨 Thème « B3 Hybrid Premium » (version précédente, conservée pour retour arrière)
+## 🎨 Thème « B3 Hybrid Premium » (historique — fichiers retirés en V2)
 
 Le design du site est porté par trois fichiers, sans framework ni étape de build :
 

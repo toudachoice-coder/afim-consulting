@@ -9,8 +9,10 @@ Ce dossier prépare la migration du site de Netlify vers Hostinger (hébergement
 |---|---|
 | `build.py` | Génère les deux paquets dans `dist/` : `python3 deploy/hostinger/build.py` |
 | `htaccess.template` | Configuration serveur qui remplace `netlify.toml` et `_redirects` |
-| `packages/afim-consulting-hostinger-PREVIEW.zip` | **À installer maintenant** : version de prévisualisation, protégée contre l'indexation |
-| `packages/afim-consulting-hostinger-PRODUCTION.zip` | **Pour la migration définitive, uniquement après validation** |
+| `packages/afim-consulting-hostinger-PREVIEW-V2.zip` | **V2 (audit du 1er décembre 2026)** — prévisualisation, protégée contre l'indexation |
+| `packages/afim-consulting-hostinger-PRODUCTION-V2.zip` | **V2 — mise en ligne, uniquement après validation** |
+| `packages/afim-consulting-hostinger-PREVIEW.zip` / `…-PRODUCTION.zip` | V1 (version actuellement en ligne), conservées pour retour arrière |
+| `RAPPORT-AUDIT-V2.md` | Rapport de l'audit V2 : anomalies, corrections, tests, points restants |
 
 Chaque archive contient directement les fichiers du site, à extraire **à la racine** de `public_html` (pas dans un sous-dossier : la page 404 et les redirections utilisent des chemins absolus).
 
@@ -28,9 +30,9 @@ Chaque archive contient directement les fichiers du site, à extraire **à la ra
 | Edge Function `noindex-preview` | Remplacée par l'en-tête `X-Robots-Tag` du `.htaccess` de prévisualisation |
 | Netlify Forms | **Non utilisé** : le formulaire envoie déjà les demandes en JSON au webhook n8n. Il fonctionne sur n'importe quel hébergeur (voir CORS ci-dessous). |
 
-En plus : `Options -Indexes` (pas de listing de dossiers), fichiers cachés inaccessibles et types MIME explicites (`.webmanifest`, `.woff2`, `.webp`, `.js`).
+En plus : `Options -Indexes -MultiViews` (pas de listing de dossiers), fichiers cachés inaccessibles, types MIME explicites (`.webmanifest`, `.woff2`, `.webp`, `.js`, `.png`, `.jpg`, `.xml`) et, depuis la V2, redirection 301 de `/index.html` et `/dossier/index.html` vers l'URL canonique sans `index.html`.
 
-Exclus des archives : `netlify.toml`, `_redirects`, `netlify/`, `src/`, `deploy/`, documentation `.md`, gabarit `blog/_templates/`, ainsi que les fichiers de l'ancien thème qui ne sont plus chargés par aucune page (`assets/b3*`, `style.css`, `script.js`, `blog/assets/blog.css`, anciennes polices).
+Exclus des archives : `netlify.toml`, `_redirects`, `netlify/`, `src/`, `deploy/`, `tools/`, `site.config.json`, `assets/photos/manifest.json`, documentation `.md` et gabarit `blog/_templates/`. (Les fichiers des anciens thèmes ont été supprimés du dépôt en V2.)
 
 ## Compatibilité vérifiée
 
@@ -46,7 +48,7 @@ Les deux paquets ont été testés sur un serveur Apache 2.4 réel, avec leur `.
   - Animations : mode « réduire les animations », fonctionnement sans GSAP.
   - Globe 3D : chargement du module Three.js (`assets/js/globe.js`) en ES module, servi en `text/javascript`.
 - **Dépendances** : toutes auto-hébergées dans l'archive (GSAP, ScrollTrigger, Three.js compilé, polices WOFF2).
-  - Seules ressources externes, déjà présentes avant : Font Awesome (CDN jsDelivr) sur les pages internes, la carte OpenStreetMap, le webhook n8n et les liens Google Maps et WhatsApp.
+  - Depuis la V2, Font Awesome est lui aussi auto-hébergé (sous-ensemble). Seules ressources externes : la carte Google Maps (chargée en différé), le webhook n8n et les liens Google Maps et WhatsApp.
 
 ## 1. Créer l'environnement de prévisualisation (sans toucher au domaine)
 
@@ -61,7 +63,7 @@ Les libellés exacts de hPanel peuvent varier légèrement selon la version de l
 
 1. Ouvrez le **Gestionnaire de fichiers** du site temporaire, puis `public_html`.
 2. Supprimez les fichiers par défaut éventuels (`default.php`, `index.php`…).
-3. **Téléversez** `afim-consulting-hostinger-PREVIEW.zip` dans `public_html`, puis faites un clic droit → **Extraire** vers `public_html` (pas dans un sous-dossier).
+3. **Téléversez** `afim-consulting-hostinger-PREVIEW-V2.zip` dans `public_html`, puis faites un clic droit → **Extraire** vers `public_html` (pas dans un sous-dossier).
 4. Vérifiez que `public_html` contient `index.html`, `assets/`, `blog/`, `services/`, `secteurs/`… et le fichier **`.htaccess`**. Il s'agit d'un fichier caché : activez l'affichage des fichiers cachés si besoin.
 5. Supprimez le fichier `.zip` de `public_html`.
 
@@ -97,9 +99,17 @@ curl -sI https://VOTRE-ADRESSE.hostingersite.com/ | grep -i x-robots-tag
   - Je n'ai pas pu tester ce point : le serveur n8n n'est pas joignable depuis mon environnement.
 - [ ] **Boutons de contact** : WhatsApp, appel, Google Maps.
 
-## 5. Migration définitive (plus tard, après validation uniquement)
+## 5. Mise en ligne de la V2 sur afimconsulting.com (après validation uniquement)
 
-À ne faire qu'après votre accord explicite :
+Le site en ligne est déjà hébergé chez Hostinger (V1). Pour passer à la V2, après votre accord explicite :
+
+1. **Sauvegarde** : hPanel → Gestionnaire de fichiers → `public_html` → tout sélectionner → **Compresser** (ou hPanel → Sauvegardes) et télécharger l'archive.
+2. Supprimer le contenu de `public_html` **sauf** les éventuels fichiers propres à Hostinger que vous auriez ajoutés (par exemple un fichier de vérification Google `google….html`).
+3. Téléverser `afim-consulting-hostinger-PRODUCTION-V2.zip`, l'extraire à la racine de `public_html`, supprimer le `.zip`.
+4. Vider le cache : hPanel → **Performance → Cache (LiteSpeed / CDN) → Vider le cache**, puis vérifier en navigation privée.
+5. Retour arrière possible à tout moment en réinstallant la sauvegarde de l'étape 1 (ou `packages/afim-consulting-hostinger-PRODUCTION.zip`).
+
+Historique (migration V1 depuis Netlify) :
 
 1. Installer `afim-consulting-hostinger-PRODUCTION.zip` dans le `public_html` du site Hostinger rattaché à afimconsulting.com. Ce paquet est sans noindex, avec le `robots.txt` et le sitemap d'origine, HSTS et la redirection `www`.
 2. Faire la bascule du domaine et des DNS, en accord avec vous et en gardant le même paramétrage de messagerie.
@@ -118,3 +128,5 @@ python3 deploy/hostinger/build.py
 ```
 
 Les archives sont produites dans `dist/`.
+
+Pour changer le numéro WhatsApp : modifier `site.config.json`, puis `python3 tools/sync_contact.py`, puis reconstruire. La construction refuse de produire une archive si une page n'est pas synchronisée.
